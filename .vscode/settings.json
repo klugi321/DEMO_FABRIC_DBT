@@ -1,0 +1,5 @@
+{
+    "dbt.dbtMajorVersion": "v1",
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+    "python.terminal.activateEnvironment": true
+}

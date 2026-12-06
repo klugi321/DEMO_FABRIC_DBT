@@ -1,0 +1,16 @@
+# Python virtual environment (local only)
+.venv/
+
+# Logs and dbt build output
+logs/
+target/
+dbt_packages/
+
+# Credentials and local settings
+.env
+*.env
+profiles.yml
+
+# OS / editor noise
+Thumbs.db
+desktop.ini

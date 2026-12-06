@@ -1,0 +1,15 @@
+version: 2
+
+# Bronze: tables ingested into the Lakehouse (Lakehouse_Demo, schema dbo). Read-only from dbt.
+# Note: table and column names are case-sensitive on the Lakehouse SQL endpoint.
+sources:
+  - name: lakehouse
+    database: Lakehouse_Demo
+    schema: dbo
+    tables:
+      - name: groupe
+      - name: adherent
+      - name: personneacharge
+      - name: servicesantedentaire
+      - name: prestationsantedentaire
+      - name: prestationsantedentaireligne

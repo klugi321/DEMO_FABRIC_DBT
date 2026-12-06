@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: silver_groupe
+    description: "Cleaned groups: spaces trimmed/collapsed, sector capitalized, region upper-cased"
+    columns:
+      - name: id_groupe
+        data_tests: [unique, not_null]
+
+  - name: silver_adherent
+    description: "Cleaned members, names capitalized, birth date typed (disabled until the source table exists)"
+    columns:
+      - name: id_adherent
+        data_tests: [unique, not_null]
+      - name: id_groupe
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('silver_groupe')", field: id_groupe}
+      - name: date_naissance
+        data_tests: [not_null]
+
+  - name: silver_personne_a_charge
+    description: "Cleaned dependants, names capitalized, relationship decoded (C = Conjoint, E = Enfant)"
+    columns:
+      - name: id_personne_a_charge
+        data_tests: [unique, not_null]
+      - name: id_adherent
+        data_tests: [not_null]
+      - name: lien
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['C', 'E']}
+
+  - name: silver_service_sante_dentaire
+    description: "Dental service reference (disabled until the source table exists)"
+    columns:
+      - name: code_service
+        data_tests: [unique, not_null]
+      - name: categorie
+        data_tests: [not_null]
+
+  - name: silver_prestation_sante_dentaire
+    description: "Dental claims, one row per claim"
+    columns:
+      - name: id_prestation
+        data_tests: [unique, not_null]
+      - name: id_adherent
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('silver_adherent')"
+                field: id_adherent
+              config:
+                severity: warn   # known orphan: R0058 -> A999
+      - name: date_service
+        data_tests: [not_null]
+      - name: id_personne_a_charge
+        data_tests:
+          - relationships:
+              arguments:
+                to: "ref('silver_personne_a_charge')"
+                field: id_personne_a_charge
+
+  - name: silver_prestation_sante_dentaire_ligne
+    description: "Dental claim lines, one row per line, duplicates removed, status decoded (P = Payé, R = Refusé)"
+    columns:
+      - name: id_ligne
+        data_tests: [unique, not_null]
+      - name: id_prestation
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: "ref('silver_prestation_sante_dentaire')"
+                field: id_prestation
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['P', 'R']}

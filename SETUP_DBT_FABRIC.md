@@ -11,7 +11,7 @@ The setup in this folder was checked on 2026-12-04: `dbt debug` passed and `dbt 
 | Project folder | `C:\Users\kluge\OneDrive\Desktop\DEMO_FABRIC` |
 | Python env | `DEMO_FABRIC\.venv` (Python 3.12, created with `uv`) |
 | dbt | dbt Core 1.12.x + `dbt-fabric-samdebruyn` (fabric plugin 1.12.x) |
-| dbt project | `DEMO_FABRIC\my_fabric_test` |
+| dbt project | `DEMO_FABRIC` (project root; `dbt_project.yml` is at the repo root so the Fabric dbt job can import it) |
 | Profile file | `C:\Users\kluge\.dbt\profiles.yml` |
 | SQL endpoint | `isdvuorvlh4ulfbdwmwduxpaqi-xxarfsqruubelnayovursctsxa.datawarehouse.fabric.microsoft.com` |
 | Warehouse (dbt target) | `Warehouse_demo` |
@@ -28,7 +28,6 @@ Run these in a VS Code terminal (PowerShell):
 ```powershell
 cd C:\Users\kluge\OneDrive\Desktop\DEMO_FABRIC
 .venv\Scripts\Activate.ps1
-cd my_fabric_test
 dbt debug     # check the connection
 dbt run       # build the models
 ```
@@ -81,6 +80,7 @@ az login --tenant "a5264962-b6be-4fe2-a976-7875cb70dcf1"
 A browser opens. Sign in with the work account that has access to the Fabric workspace.
 
 ### 4. Create the dbt project
+Already done in this repo. The project lives at the repo root, not in a subfolder. If you ever start over, run `dbt init` inside an empty folder and move its contents to the root, so `dbt_project.yml` sits at the root:
 ```powershell
 .venv\Scripts\dbt.exe init my_fabric_test --skip-profile-setup
 ```
@@ -106,12 +106,11 @@ Notes:
 - With the samdebruyn fork, leave out the `driver:` line.
 - `authentication: CLI` reuses your `az login` session.
 - `database` must be the **Warehouse**, not the Lakehouse. The Lakehouse SQL endpoint is read-only, so `dbt run` can't create tables there.
-- The top-level key (`my_fabric_test`) must match `profile:` in `my_fabric_test\dbt_project.yml`.
+- The top-level key (`my_fabric_test`) must match `profile:` in `DEMO_FABRIC\dbt_project.yml`.
 
 ### 6. Test
 ```powershell
 .venv\Scripts\Activate.ps1
-cd my_fabric_test
 dbt debug     # must end with "All checks passed!"
 dbt run       # builds my_first_dbt_model (table) and my_second_dbt_model (view)
 ```
